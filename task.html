@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diet Planner</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    text-align: center;
+    background: url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* BOX STYLE */
+.box {
+    background: rgba(255,255,255,0.92);
+    width: 90%;
+    max-width: 420px;
+    margin: 20px auto;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px black;
+}
+
+input, select {
+    width: 90%;
+    padding: 10px;
+    margin: 6px;
+}
+
+button {
+    width: 95%;
+    padding: 10px;
+    background: green;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+button:hover { background: darkgreen; }
+
+.hidden { display: none; }
+
+.card {
+    background: #f4f4f4;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+    text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🌟 WELCOME -->
+<div id="welcome" class="box">
+    <h1>🥗 Welcome to Diet Planner</h1>
+    <button onclick="showLogin()">Start</button>
+</div>
+
+<!-- 🔐 LOGIN -->
+<div id="loginBox" class="box hidden">
+    <h2>🔐 Login</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- 💪 APP -->
+<div id="app" class="box hidden">
+
+    <h2>🥗 Diet Planner</h2>
+
+    <input id="weight" type="number" placeholder="Weight (kg)">
+    <input id="height" type="number" placeholder="Height (cm)">
+    <input id="age" type="number" placeholder="Age">
+
+    <select id="goal">
+        <option value="loss">Weight Loss</option>
+        <option value="gain">Weight Gain</option>
+        <option value="maintain">Maintain</option>
+    </select>
+
+    <button onclick="calculate()">Get Diet Plan</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+/* 🌟 WELCOME */
+function showLogin(){
+    document.getElementById("welcome").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+/* 🔐 LOGIN */
+function login(){
+
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pass").value;
+
+    if(u !== "" && p !== ""){
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+    } else {
+        alert("Enter username & password");
+    }
+}
+
+/* 🧮 CALCULATE + FOOD PLAN */
+function calculate(){
+
+    let w = +document.getElementById("weight").value;
+    let h = +document.getElementById("height").value;
+    let a = +document.getElementById("age").value;
+    let goal = document.getElementById("goal").value;
+
+    if(!w || !h || !a){
+        alert("Fill all fields");
+        return;
+    }
+
+    let bmi = w / ((h/100) * (h/100));
+
+    let status =
+        bmi < 18.5 ? "Underweight ⚠️" :
+        bmi < 25 ? "Normal ✅" :
+        bmi < 30 ? "Overweight ⚠️" :
+        "Obese 🚨";
+
+    let bmr = 10*w + 6.25*h - 5*a + 5;
+    let calories = bmr * 1.2;
+
+    if(goal === "loss") calories -= 400;
+    if(goal === "gain") calories += 400;
+
+    /* 🍽️ MEAL PLAN */
+    let morning, evening, night;
+
+    if(goal === "loss"){
+        morning = "🥣 Oats + Fruits + Green Tea";
+        evening = "🥗 Sprouts + Salad + Nuts";
+        night = "🍲 Vegetable Soup + Light Salad";
+    }
+    else if(goal === "gain"){
+        morning = "🍳 Eggs + Milk + Banana";
+        evening = "🍛 Rice + Chicken + Vegetables";
+        night = "🧀 Paneer + Roti + Milk";
+    }
+    else{
+        morning = "🍌 Idli / Fruits + Milk";
+        evening = "🍛 Rice + Curry + Dal";
+        night = "🥙 Roti + Vegetables + Yogurt";
+    }
+
+    result.innerHTML = `
+        <div class="card">
+            📊 BMI: ${bmi.toFixed(2)}<br>
+            ⚖️ ${status}<br>
+            🔥 Calories: ${Math.round(calories)}<br><br>
+
+            🌅 <b>Morning:</b> ${morning}<br><br>
+            🌞 <b>Evening:</b> ${evening}<br><br>
+            🌙 <b>Night:</b> ${night}
+        </div>
+    `;
+}
+
+</script>
+
+</body>
+</html>
